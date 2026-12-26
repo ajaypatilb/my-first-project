@@ -1011,28 +1011,87 @@ Only rent records whose <b>due date has arrived</b> are created and shown.
 ❌ Future months are NOT created.
 
 <br>
-
 ❌ Future months are NOT shown as Pending.
 
 <br>
-
 ❌ Closed Tenants receive no new rent.
 
 <br>
-
 ✅ Existing Paid / Partial records remain saved.
 
 </div>
 
 
+<!-- SUMMARY -->
+
+<div class="rent-summary">
+
+<div class="rent-summary-card">
+<h3>Total Records</h3>
+<p id="rentTotalCount">0</p>
+</div>
+
+<div class="rent-summary-card paid-card">
+<h3>Paid</h3>
+<p id="rentPaidCount">0</p>
+</div>
+
+<div class="rent-summary-card pending-card">
+<h3>Pending</h3>
+<p id="rentPendingCount">0</p>
+</div>
+
+<div class="rent-summary-card partial-card">
+<h3>Partial</h3>
+<p id="rentPartialCount">0</p>
+</div>
+
+</div>
+
+
+<!-- FILTERS -->
+
+<h3>🔎 Search & Filters</h3>
+
+<div class="rent-filters">
+
+<input
+id="rentSearch"
+type="search"
+placeholder="Search Tenant / Room No."
+oninput="displayRentRecords()">
+
+<select
+id="rentMonthFilter"
+onchange="displayRentRecords()">
+
+<option value="">All Months</option>
+
+</select>
+
+<select
+id="rentStatusFilter"
+onchange="displayRentRecords()">
+
+<option value="">All Status</option>
+<option value="Paid">Paid</option>
+<option value="Pending">Pending</option>
+<option value="Partial">Partial</option>
+
+</select>
+
+</div>
+
+
+<!-- TABLE -->
+
 <div class="table-wrap">
 
-<table>
+<table class="rent-table">
 
 <thead>
 
 <tr>
-
 <th>Tenant</th>
 <th>Month</th>
 <th>Rent</th>
@@ -1041,12 +1100,19 @@ Only rent records whose <b>due date has arrived</b> are created and shown.
 <th>Payment Date</th>
 <th>Status</th>
 <th>Action</th>
-
 </tr>
 
 </thead>
 
-<tbody id="rentRecordsTable"></tbody>
+<tbody id="rentRecordsTable">
+
+<tr>
+<td colspan="8" class="rent-empty">
+Loading Rent Records...
+</td>
+</tr>
+
+</tbody>
 
 </table>
 
@@ -1055,7 +1121,6 @@ Only rent records whose <b>due date has arrived</b> are created and shown.
 </div>
 
 </section>
-
 
 <!-- COLLECTION -->
 
