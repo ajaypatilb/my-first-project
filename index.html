@@ -3934,52 +3934,228 @@ month+1,
 
 
 /* =====================================================
-DISPLAY RENT
+PREMIUM DISPLAY RENT RECORDS
 ===================================================== */
 
 function displayRentRecords(){
 
-const table=
-document.getElementById(
+const table=document.getElementById(
 "rentRecordsTable"
 );
 
+const search=document.getElementById(
+"rentSearch"
+).value.trim().toLowerCase();
+
+const monthFilter=document.getElementById(
+"rentMonthFilter"
+);
+
+const statusFilter=document.getElementById(
+"rentStatusFilter"
+).value;
+
+const selectedMonth=monthFilter.value;
+
 table.innerHTML="";
 
-
-const now=
-parseDate(today());
+const now=parseDate(today());
 
 
-rentRecords
-.filter(r=>
+/* Only due records */
 
-r.dueDate&&
+const dueRecords=rentRecords.filter(r=>
+
+r.dueDate &&
 parseDate(r.dueDate)<=now
 
-)
-.sort(
-(a,b)=>
+);
+
+
+/* MONTH OPTIONS */
+
+const monthOptions=[...new Set(
+
+dueRecords.map(r=>{
+
+const p=String(r.dueDate).split("-");
+
+return p.length===3
+?p[0]+"-"+p[1]
+:"";
+
+})
+
+)].filter(Boolean).sort().reverse();
+
+
+const oldMonth=selectedMonth;
+
+monthFilter.innerHTML=
+'<option value="">All Months</option>';
+
+
+monthOptions.forEach(m=>{
+
+const parts=m.split("-");
+
+const date=new Date(
+Number(parts[0]),
+Number(parts[1])-1,
+1
+);
+
+const label=date.toLocaleString(
+"en-IN",
+{
+month:"long",
+year:"numeric"
+}
+);
+
+monthFilter.innerHTML+=`
+
+<option value="${m}">
+${label}
+</option>
+
+`;
+
+});
+
+
+if(monthOptions.includes(oldMonth)){
+
+monthFilter.value=oldMonth;
+
+}
+
+
+/* SUMMARY COUNTS */
+
+document.getElementById(
+"rentTotalCount"
+).innerText=dueRecords.length;
+
+document.getElementById(
+"rentPaidCount"
+).innerText=
+dueRecords.filter(r=>r.status==="Paid").length;
+
+document.getElementById(
+"rentPendingCount"
+).innerText=
+dueRecords.filter(r=>r.status==="Pending").length;
+
+document.getElementById(
+"rentPartialCount"
+).innerText=
+dueRecords.filter(r=>r.status==="Partial").length;
+
+
+/* FILTER RECORDS */
+
+let filtered=dueRecords.filter(r=>{
+
+const tenant=tenants.find(
+t=>t.id===r.tenantId
+);
+
+const tenantName=String(
+r.tenantName||tenant?.name||""
+).toLowerCase();
+
+const roomNumber=String(
+tenant?.roomNumber||""
+).toLowerCase();
+
+const matchesSearch=
+!search ||
+tenantName.includes(search) ||
+roomNumber.includes(search);
+
+const recordMonth=String(
+r.dueDate||""
+).slice(0,7);
+
+const matchesMonth=
+!monthFilter.value ||
+recordMonth===monthFilter.value;
+
+const matchesStatus=
+!statusFilter ||
+r.status===statusFilter;
+
+return (
+matchesSearch &&
+matchesMonth &&
+matchesStatus
+);
+
+});
+
+
+/* SORT: LATEST MONTH FIRST */
+
+filtered.sort((a,b)=>
+
+String(b.dueDate).localeCompare(
 String(a.dueDate)
-.localeCompare(
-String(b.dueDate)
 )
-)
-.forEach(r=>{
+
+);
+
+
+/* EMPTY STATE */
+
+if(filtered.length===0){
+
+table.innerHTML=`
+
+<tr>
+<td colspan="8" class="rent-empty">
+
+No Rent Records Found.
+
+</td>
+</tr>
+
+`;
+
+return;
+
+}
+
+
+/* DISPLAY */
+
+filtered.forEach(r=>{
 
 const cls=
 r.status==="Paid"
-?"paid"
+?"rent-status-paid"
 :r.status==="Partial"
-?"partial"
-:"pending";
+?"rent-status-partial"
+:"rent-status-pending";
+
+
+const tenant=tenants.find(
+t=>t.id===r.tenantId
+);
+
+
+const room=tenant?.roomNumber
+? " ("+safe(tenant.roomNumber)+")"
+:"";
 
 
 table.innerHTML+=`
 
 <tr>
 
-<td>${safe(r.tenantName)}</td>
+<td>
+<b>${safe(r.tenantName)}</b>${room}
+</td>
 
 <td>
 ${safe(r.month)}
@@ -3987,7 +4163,7 @@ ${safe(String(r.year||""))}
 </td>
 
 <td>
-₹${Number(r.rentAmount||0)}
+₹${Number(r.rentAmount||0).toLocaleString("en-IN")}
 </td>
 
 <td>
@@ -3995,15 +4171,19 @@ ${formatDate(r.dueDate)}
 </td>
 
 <td>
-₹${Number(r.paidAmount||0)}
+₹${Number(r.paidAmount||0).toLocaleString("en-IN")}
 </td>
 
 <td>
 ${formatDate(r.paymentDate)}
 </td>
 
-<td class="${cls}">
+<td>
+
+<span class="rent-status ${cls}">
 ${safe(r.status)}
+</span>
+
 </td>
 
 <td>
@@ -4017,13 +4197,13 @@ r.status!=="Paid"
 class="success"
 onclick="quickPay('${r.id}')">
 
-Pay
+💰 Pay
 
 </button>`
 
 :
 
-"✓"
+'<span class="paid">✓ Paid</span>'
 
 }
 
@@ -4036,7 +4216,6 @@ Pay
 });
 
 }
-
 
 /* =====================================================
 QUICK PAY
