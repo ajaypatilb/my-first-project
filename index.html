@@ -320,6 +320,115 @@ background:#2563eb;
 color:#fff;
 border-color:#2563eb;
 }
+/* MONTHLY RENT PREMIUM DESIGN */
+
+.rent-summary{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:12px;
+margin:18px 0;
+}
+
+.rent-summary-card{
+background:#fff;
+border:1px solid #e5e7eb;
+border-radius:12px;
+padding:16px;
+box-shadow:0 2px 7px rgba(0,0,0,.05);
+}
+
+.rent-summary-card h3{
+font-size:13px;
+color:#6b7280;
+margin:0 0 10px;
+}
+
+.rent-summary-card p{
+font-size:25px;
+font-weight:bold;
+margin:0;
+}
+
+.rent-summary-card.paid-card p{color:#16a34a}
+.rent-summary-card.pending-card p{color:#dc2626}
+.rent-summary-card.partial-card p{color:#d97706}
+
+.rent-filters{
+display:grid;
+grid-template-columns:1.2fr 1.5fr 1fr;
+gap:10px;
+margin:18px 0;
+}
+
+.rent-filters input,
+.rent-filters select{
+margin:0;
+min-width:0;
+}
+
+.rent-table th{
+background:#f3f4f6;
+color:#374151;
+font-size:13px;
+}
+
+.rent-table td{
+font-size:13px;
+}
+
+.rent-status{
+display:inline-block;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+}
+
+.rent-status-paid{
+background:#dcfce7;
+color:#15803d;
+}
+
+.rent-status-pending{
+background:#fee2e2;
+color:#b91c1c;
+}
+
+.rent-status-partial{
+background:#fef3c7;
+color:#92400e;
+}
+
+.rent-empty{
+text-align:center;
+padding:25px;
+color:#6b7280;
+}
+
+@media(max-width:700px){
+
+.rent-summary{
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:9px;
+}
+
+.rent-summary-card{
+padding:13px;
+}
+
+.rent-summary-card p{
+font-size:21px;
+}
+
+.rent-filters{
+grid-template-columns:1fr;
+}
+
+.rent-table{
+min-width:850px;
+}
+
+}
 
 </style>
 </head>
