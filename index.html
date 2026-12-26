@@ -4036,7 +4036,9 @@ monthFilter.value=oldMonth;
 document.getElementById(
 "rentTotalCount"
 ).innerText=dueRecords.length;
-
+console.log("Rent Records:", rentRecords.length);
+console.log("Due Records:", dueRecords.length);
+console.log("Today:", today());
 document.getElementById(
 "rentPaidCount"
 ).innerText=
